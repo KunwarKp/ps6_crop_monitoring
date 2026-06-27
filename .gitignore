@@ -1,0 +1,22 @@
+# Exclude large satellite raster folders and files from Bhoonidhi
+backend/data/R2F01FEB2025071560009600058SSANSTUC00GTDD/
+backend/data/R2316NOV2025075646009600059PSANSTUC00GTDF/
+*.tif
+*.zip
+
+# Python caches and artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# OS-specific files
+.DS_Store
+Thumbs.db

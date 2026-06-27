@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroCrop • Crop Monitor & Irrigation Advisory</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet.js CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Panel -->
+        <aside class="sidebar">
+            <header class="app-header">
+                <div class="logo-area">
+                    <i class="fa-solid fa-seedling logo-icon"></i>
+                    <div>
+                        <h1>AeroCrop</h1>
+                        <span class="subtitle">Crop Monitor & Irrigation Advisory</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="sidebar-scroll">
+                <!-- Farm Selection Section -->
+                <section class="control-section">
+                    <label for="farm-select" class="section-label">Select Farm Plot</label>
+                    <div class="custom-select-wrapper">
+                        <select id="farm-select" class="glass-select">
+                            <option value="" disabled selected>Choose a farm...</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down select-arrow"></i>
+                    </div>
+                </section>
+
+                <!-- Initial State: No Farm Selected -->
+                <div id="no-farm-placeholder" class="info-placeholder">
+                    <i class="fa-solid fa-map-location-dot placeholder-icon"></i>
+                    <p>Select a farm from the dropdown or click a plot on the map to display crop diagnostics, historical trends, and real-time advisory simulation.</p>
+                </div>
+
+                <!-- Farm Dashboard Panel (hidden by default) -->
+                <div id="farm-dashboard" class="dashboard-panel hidden">
+                    <!-- Farm Metadata Card -->
+                    <div class="glass-card farm-info-card">
+                        <div class="card-header">
+                            <h2 id="farm-name">Farm Name</h2>
+                            <span class="badge badge-info"><i class="fa-solid fa-vector-square"></i> <span id="farm-area">0.0</span> ha</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="meta-row">
+                                <span class="meta-label">Coordinates:</span>
+                                <span class="meta-value" id="farm-coords">N/A</span>
+                            </div>
+                            <div class="meta-row" style="margin-top: 6px; border-top: 1px dashed rgba(255,255,255,0.06); padding-top: 6px;">
+                                <span class="meta-label">ISRO LISS-IV NDVI:</span>
+                                <span class="meta-value" id="farm-liss4-ndvi">N/A</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advisory Alert Card -->
+                    <div id="advisory-card" class="advisory-card">
+                        <div class="advisory-icon-wrapper">
+                            <i id="advisory-icon" class="fa-solid fa-circle-question"></i>
+                        </div>
+                        <div class="advisory-content">
+                            <span class="advisory-badge" id="advisory-badge">Loading...</span>
+                            <h3 id="advisory-action">Checking Status</h3>
+                            <p id="advisory-description">Inference models calculating recommendation.</p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Parameter Simulator -->
+                    <div class="glass-card simulator-card">
+                        <h3><i class="fa-solid fa-sliders"></i> Real-time Parameter Advisory Simulator</h3>
+                        <p class="simulator-desc">Override values to test predictive model responses</p>
+                        
+                        <div class="simulator-controls">
+                            <!-- Month Selector -->
+                            <div class="control-group">
+                                <div class="control-header">
+                                    <label for="sim-month">Simulation Month</label>
+                                    <span id="sim-month-val" class="control-badge">June 2026</span>
+                                </div>
+                                <input type="range" id="sim-month" min="0" max="11" value="11" class="glass-range">
+                                <div class="range-labels">
+                                    <span>Jul 25</span>
+                                    <span>Jan 26</span>
+                                    <span>Jun 26</span>
+                                </div>
+                            </div>
+
+                            <!-- Soil Moisture Slider -->
+                            <div class="control-group">
+                                <div class="control-header">
+                                    <label for="sim-soil-moisture">Soil Moisture</label>
+                                    <span id="sim-soil-moisture-val" class="control-badge">45%</span>
+                                </div>
+                                <input type="range" id="sim-soil-moisture" min="10" max="90" value="45" class="glass-range">
+                            </div>
+
+                            <!-- Temperature Slider -->
+                            <div class="control-group">
+                                <div class="control-header">
+                                    <label for="sim-temp">Temperature</label>
+                                    <span id="sim-temp-val" class="control-badge">30°C</span>
+                                </div>
+                                <input type="range" id="sim-temp" min="15" max="45" value="30" class="glass-range">
+                            </div>
+
+                            <!-- Rain Forecast Toggle -->
+                            <div class="control-group toggle-group">
+                                <label for="sim-rain">Rain Forecasted (Next 24h)</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="sim-rain">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="sim-actions">
+                            <button id="reset-sim-btn" class="glass-btn secondary"><i class="fa-solid fa-rotate-left"></i> Reset to Actuals</button>
+                        </div>
+                    </div>
+
+                    <!-- Classifier Results (Crop Type & Probabilities) -->
+                    <div class="glass-card crop-card">
+                        <div class="crop-header">
+                            <div>
+                                <span class="card-subtitle">Predicted Crop Type</span>
+                                <h3 id="predicted-crop-name">Cotton</h3>
+                            </div>
+                            <div class="growth-stage-wrapper">
+                                <span class="card-subtitle">Growth Stage</span>
+                                <span id="crop-growth-stage" class="stage-badge">Peak</span>
+                            </div>
+                        </div>
+                        
+                        <div class="crop-probs-list" id="crop-probs-container">
+                            <!-- Dynamically generated progress bars -->
+                        </div>
+                    </div>
+
+                    <!-- Water Balance Metrics Card -->
+                    <div class="glass-card water-balance-card">
+                        <h3><i class="fa-solid fa-droplet"></i> Crop Water Balance (FAO-56)</h3>
+                        <p class="card-subtitle" style="margin-bottom: 12px;">8-Day Net Deficit Calculation</p>
+                        
+                        <div class="water-metrics-grid">
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-sun"></i></div>
+                                <div class="metric-info">
+                                    <span class="metric-name">Reference ET (ET<sub>0</sub>)</span>
+                                    <span class="metric-value"><span id="wb-et0">0.00</span> <span class="metric-unit">mm/d</span></span>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-leaf"></i></div>
+                                <div class="metric-info">
+                                    <span class="metric-name">Crop Coeff. (K<sub>c</sub>)</span>
+                                    <span class="metric-value"><span id="wb-kc">0.00</span></span>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-cloud-sun-rain"></i></div>
+                                <div class="metric-info">
+                                    <span class="metric-name">Crop Demand (ET<sub>c</sub>)</span>
+                                    <span class="metric-value"><span id="wb-etc">0.00</span> <span class="metric-unit">mm/d</span></span>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-water"></i></div>
+                                <div class="metric-info">
+                                    <span class="metric-name">8-Day Demand (ET<sub>c</sub> × 8)</span>
+                                    <span class="metric-value"><span id="wb-etc-8day">0.00</span> <span class="metric-unit">mm</span></span>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
+                                <div class="metric-info">
+                                    <span class="metric-name">Eff. Rain (P<sub>eff</sub>)</span>
+                                    <span class="metric-value"><span id="wb-eff-rain">0.00</span> <span class="metric-unit">mm</span></span>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-icon"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="metric-info">
+                                    <span class="metric-name">Soil Moist. Contrib.</span>
+                                    <span class="metric-value"><span id="wb-sm-contrib">0.00</span> <span class="metric-unit">mm</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="deficit-summary">
+                            <div class="deficit-header">
+                                <span>8-Day Net Water Deficit (D)</span>
+                                <span class="deficit-value-wrapper"><span id="wb-deficit">0.00</span> mm</span>
+                            </div>
+                            <div class="deficit-progress-bar">
+                                <div id="deficit-progress-fill" class="deficit-progress-fill" style="width: 0%"></div>
+                            </div>
+                            <p class="deficit-desc" id="deficit-desc">No water deficit predicted.</p>
+                        </div>
+                    </div>
+
+                    <!-- Moisture Stress Detection Card -->
+                    <div class="glass-card stress-card">
+                        <h3><i class="fa-solid fa-triangle-exclamation"></i> Moisture Stress Detection</h3>
+                        <p class="card-subtitle" style="margin-bottom: 12px;">Phenology-Aware Diagnostics</p>
+                        
+                        <div class="stress-status-display" id="stress-status-box" style="display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.04); padding: 10px; border-radius: 10px;">
+                            <span class="stress-label" style="font-size: 13px; font-weight: 500; color: var(--text-secondary);">Stress Level:</span>
+                            <span class="badge" id="stress-status-badge" style="font-weight: 700; text-transform: uppercase;">Checking...</span>
+                        </div>
+                        
+                        <div class="stress-bars" style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px;">
+                            <!-- VCI Bar -->
+                            <div class="stress-bar-group">
+                                <div class="bar-header" style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 500; margin-bottom: 4px;">
+                                    <span style="color: var(--text-secondary);">Vegetation Condition Index (VCI)</span>
+                                    <span id="vci-value" style="color: var(--text-primary); font-weight: 600;">0%</span>
+                                </div>
+                                <div class="stress-bar-track" style="width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                                    <div id="vci-bar-fill" style="width: 0%; height: 100%; background: #22c55e; transition: width 0.6s ease, background-color 0.3s;"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- SMI Bar -->
+                            <div class="stress-bar-group">
+                                <div class="bar-header" style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 500; margin-bottom: 4px;">
+                                    <span style="color: var(--text-secondary);">Soil Moisture Index (SMI)</span>
+                                    <span id="smi-value" style="color: var(--text-primary); font-weight: 600;">0%</span>
+                                </div>
+                                <div class="stress-bar-track" style="width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                                    <div id="smi-bar-fill" style="width: 0%; height: 100%; background: #3b82f6; transition: width 0.6s ease, background-color 0.3s;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historical Trend Chart Card -->
+                    <div class="glass-card chart-card">
+                        <h3><i class="fa-solid fa-chart-line"></i> 12-Month Historical Phenology Trend</h3>
+                        <div class="chart-container">
+                            <canvas id="historyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Map Area -->
+        <main class="map-container" id="map-container">
+            <div id="map"></div>
+            
+            <!-- Map Legend overlays -->
+            <div class="map-legend glass-card">
+                <h4>Crop Legend</h4>
+                <div class="legend-items">
+                    <div class="legend-item"><span class="legend-color color-cotton"></span> Cotton</div>
+                    <div class="legend-item"><span class="legend-color color-soybean"></span> Soybean</div>
+                    <div class="legend-item"><span class="legend-color color-sugarcane"></span> Sugarcane</div>
+                    <div class="legend-item"><span class="legend-color color-pigeonpea"></span> Pigeonpea</div>
+                    <div class="legend-item"><span class="legend-color color-maize"></span> Maize</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Leaflet.js script -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Chart.js script -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Dashboard script -->
+    <script src="/js/map.js"></script>
+</body>
+</html>

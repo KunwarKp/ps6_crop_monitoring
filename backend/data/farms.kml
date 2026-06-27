@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Bhoonidhi Farm Polygons</name>
+    <Placemark>
+      <name>Siddheshwar Farm</name>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>75.3335,19.863999999999997,0 75.33649999999999,19.863999999999997,0 75.33649999999999,19.866,0 75.3335,19.866,0 75.3335,19.863999999999997,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Kalyani Estate</name>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>75.33999999999999,19.8665,0 75.342,19.8665,0 75.342,19.8695,0 75.33999999999999,19.8695,0 75.33999999999999,19.8665,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Ganesh Krishi</name>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>75.34375,19.87075,0 75.34625,19.87075,0 75.34625,19.87325,0 75.34375,19.87325,0 75.34375,19.87075,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Sai Krupa Farm</name>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>75.33525,19.875,0 75.33875,19.875,0 75.33875,19.877000000000002,0 75.33525,19.877000000000002,0 75.33525,19.875,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+    <Placemark>
+      <name>Vitthal Agri</name>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>75.342,19.878,0 75.34400000000001,19.878,0 75.34400000000001,19.880000000000003,0 75.342,19.880000000000003,0 75.342,19.878,0</coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>

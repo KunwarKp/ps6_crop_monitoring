@@ -1,0 +1,42 @@
+{
+    "farm_001": {
+        "farm_name": "Siddheshwar Farm",
+        "crop_type": "Cotton",
+        "mean_red_dn": 83.4000015258789,
+        "mean_nir_dn": 112.69999694824219,
+        "liss4_ndvi": 0.14900000393390656,
+        "date": "2025-02-01"
+    },
+    "farm_002": {
+        "farm_name": "Kalyani Estate",
+        "crop_type": "Soybean",
+        "mean_red_dn": 91.19999694824219,
+        "mean_nir_dn": 110.19999694824219,
+        "liss4_ndvi": 0.0949999988079071,
+        "date": "2025-02-01"
+    },
+    "farm_003": {
+        "farm_name": "Ganesh Krishi",
+        "crop_type": "Sugarcane",
+        "mean_red_dn": 91.5999984741211,
+        "mean_nir_dn": 106.5,
+        "liss4_ndvi": 0.07500000298023224,
+        "date": "2025-02-01"
+    },
+    "farm_004": {
+        "farm_name": "Sai Krupa Farm",
+        "crop_type": "Pigeonpea (Tur)",
+        "mean_red_dn": 85.69999694824219,
+        "mean_nir_dn": 108.4000015258789,
+        "liss4_ndvi": 0.11699999868869781,
+        "date": "2025-02-01"
+    },
+    "farm_005": {
+        "farm_name": "Vitthal Agri",
+        "crop_type": "Maize",
+        "mean_red_dn": 85.19999694824219,
+        "mean_nir_dn": 101.5999984741211,
+        "liss4_ndvi": 0.08799999952316284,
+        "date": "2025-02-01"
+    }
+}
